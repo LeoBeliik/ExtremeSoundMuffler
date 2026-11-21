@@ -1,2 +1,2 @@
-Fixed searchbar not being able to lose focus.  
-Fixed some clicks not working correctly.  
+Fixed ESM screen not properly closing the inventory screen when opening it from the inventory button.
+Fixed dragging inventory button use the incorrect mouse button. 
