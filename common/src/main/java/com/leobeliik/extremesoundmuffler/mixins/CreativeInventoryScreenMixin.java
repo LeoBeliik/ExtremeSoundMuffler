@@ -57,7 +57,7 @@ public abstract class CreativeInventoryScreenMixin extends AbstractContainerScre
     //Fabric can't do shit by itself
     @Inject(method = "mouseReleased", at = @At("HEAD"))
     private void esm_onMouseReleased(MouseButtonEvent mouseButtonEvent, CallbackInfoReturnable cir) {
-        if (esm_creativeInvButton.visible && esm_creativeInvButton.hold && mouseButtonEvent.button() == 1) {
+        if (esm_creativeInvButton.visible && esm_creativeInvButton.hold && mouseButtonEvent.button() == 3) {
             esm_creativeInvButton.setX(esm_creativeInvButton.getX() - leftPos);
             esm_creativeInvButton.setY(esm_creativeInvButton.getY() - topPos);
             esm_creativeInvButton.hold = false;

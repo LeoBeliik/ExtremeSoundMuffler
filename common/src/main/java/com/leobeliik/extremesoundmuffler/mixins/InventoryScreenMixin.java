@@ -49,7 +49,7 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
 
     @Inject(method = "mouseReleased", at = @At("HEAD"))
     private void esm_onMouseReleased(MouseButtonEvent mouseButtonEvent, CallbackInfoReturnable cir) {
-        if (esm_invButton.hold && mouseButtonEvent.button() == 1) {
+        if (esm_invButton.hold && mouseButtonEvent.button() == 3) {
             esm_invButton.setX(esm_invButton.getX() - leftPos);
             esm_invButton.setY(esm_invButton.getY() - topPos);
             esm_invButton.hold = false;

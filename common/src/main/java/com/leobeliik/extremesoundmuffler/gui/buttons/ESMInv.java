@@ -52,7 +52,7 @@ public class ESMInv extends AbstractButton implements IColorsGui {
 
     @Override
     public boolean mouseClicked(@NotNull MouseButtonEvent mouseButtonEvent, boolean success) {
-        if (mouseButtonEvent.button() == 1 && isMouseOver(mouseButtonEvent.x(), mouseButtonEvent.y())) {
+        if (mouseButtonEvent.button() == 3 && isMouseOver(mouseButtonEvent.x(), mouseButtonEvent.y())) {
             hold = true;
         }
         return super.mouseClicked(mouseButtonEvent, success);

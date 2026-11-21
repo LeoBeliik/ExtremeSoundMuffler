@@ -73,7 +73,8 @@ public class SoundMufflerNeoForge {
 
     @SubscribeEvent //save the new coordinates for the inv button
     public void onMouseRelease(ScreenEvent.MouseButtonReleased.Post event) {
-        if (event.getButton() == 1) {
+        //check for right click
+        if (event.getButton() == 3) {
             Screen screen = event.getScreen();
             for (GuiEventListener widget : screen.children()) {
                 if (widget instanceof ESMInv btn && btn.isHovered()) {

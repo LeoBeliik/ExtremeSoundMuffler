@@ -67,7 +67,8 @@ public class SoundMufflerFabric implements ClientModInitializer {
 
     //save the new coordinates for the inv button
     private static boolean onMouseReleasePre(Screen screen, MouseButtonEvent mouseButtonEvent, boolean b) {
-        if (mouseButtonEvent.button() == 1) {
+        //check for right click
+        if (mouseButtonEvent.button() == 3) {
             for (GuiEventListener widget : screen.children()) {
                 if (widget instanceof ESMInv btn && btn.isHovered()) {
                     if (screen instanceof CreativeModeInventoryScreen) {
