@@ -45,6 +45,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 	private final CommonConfig.ConfigAccess cfg = CommonConfig.get();
 	private final int maxAnchorRange = cfg.maxAnchorRange().get(), ySize = 212, xSize = 256;
 	private final boolean isAnchorsDisabled = cfg.disableAnchors().get() || isCustomSkinLoader, isLawful = cfg.lawfulAllList().get(), leftButtons = cfg.leftButtons().get();
+	private final Screen parent;
 	public ESMButton btnMuffled, btnMods, btnBlocks, btnGlobal, btnNever;
 	private boolean isAnchorScreen, isAnchorList, isDragging, isNameInUse;
 	private int minYButton, maxYButton, minYAnchorButton, maxYAnchorButton, scrollDelta;
@@ -65,7 +66,8 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		super(title);
 		screenTitle = title;
 		this.isAnchorScreen = false;
-		minecraft.setScreen(this);
+		this.parent = minecraft.screen;
+		minecraft.setScreenAndShow(this);
 		setNewAnchorButtons();
 		scrollerY = minYAnchorButton;
 	}
@@ -316,6 +318,9 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 	public void onClose() {
 		DataManager.saveData();
 		super.onClose();
+		if (parent != null) {
+			minecraft.setScreenAndShow(parent);
+		}
 	}
 
 	private void open(Component title, Anchor anchor) {
