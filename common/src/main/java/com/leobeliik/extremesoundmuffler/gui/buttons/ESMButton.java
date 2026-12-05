@@ -3,11 +3,12 @@ package com.leobeliik.extremesoundmuffler.gui.buttons;
 import com.leobeliik.extremesoundmuffler.interfaces.IColorsGui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
+
 import java.util.function.Supplier;
-import static com.leobeliik.extremesoundmuffler.Constants.*;
+
+import static com.leobeliik.extremesoundmuffler.Constants.darkMode;
+import static com.leobeliik.extremesoundmuffler.Constants.font;
 import static com.leobeliik.extremesoundmuffler.SoundMufflerCommon.getIconsTextureID;
 
 public class ESMButton extends Button implements IColorsGui {
@@ -33,27 +34,27 @@ public class ESMButton extends Button implements IColorsGui {
     }
 
     @Override
-    protected void renderContents(@NonNull GuiGraphics guiGraphics, int mouseX, int mouseY, float v) {
+    protected void renderWidget(GuiGraphics stack, int mouseX, int mouseY, float v) {
         int hovered = this.isHovered() && this.canHover && this.active ? this.height : 0; //if hovered use the hover texture
         int toggled = this.toggle ? this.width : 0; //if the button is toggled (disabled/enabled)
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX(), getY(), textureX + toggled, textureY + hovered , this.width, this.height, 256, 256); //button texure
+        stack.blit(getIconsTextureID(), getX(), getY(), textureX + toggled, textureY + hovered , this.width, this.height, 256, 256); //button texure
 
         //render text like this because I don't like how the default text looks like
-        if (!this.message.equals(Component.empty())) {
+        if (!this.getMessage().equals(Component.empty())) {
             float centerX = this.getX() + this.getWidth() / 2F - font.width(this.getMessage()) / 2F;
             int textColor = this.isHovered ? aquaText : darkMode ? grayText : blackText;
             if (this.selected) textColor = greenText;
-            guiGraphics.drawString(font, this.getMessage(), (int) centerX, this.getY() + 3, textColor, this.selected);
+            stack.drawString(font, this.getMessage(), (int) centerX, this.getY() + 3, textColor, this.selected);
         }
 
         //render tooltip
         if (this.isHovered() && this.isActive()) {
-            guiGraphics.setTooltipForNextFrame(font, tooltip, getX() - (font.width(tooltip)) / 2, getY() > 200 ? getY() + (height + font.lineHeight * 2) : getY() - 1);
+            stack.renderTooltip(font, tooltip, getX() - (font.width(tooltip)) / 2, getY() > 200 ? getY() + (height + font.lineHeight * 2) : getY() - 1);
         }
 
         //add kofi icon
-        if (this.message.getString().contains("Ko-Fi")) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), this.getX() + 2, this.getY() + 2, 0, 117, 11, 9, 31, 25, 256, 256);
+        if (this.getMessage().getString().contains("Ko-Fi")) {
+            stack.blit(getIconsTextureID(), this.getX() + 2, this.getY() + 2, 11, 9, 0, 117, 31, 25, 256, 256);
         }
     }
 

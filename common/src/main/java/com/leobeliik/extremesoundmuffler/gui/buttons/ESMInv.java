@@ -7,13 +7,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
-import static com.leobeliik.extremesoundmuffler.Constants.font;
 import static com.leobeliik.extremesoundmuffler.SoundMufflerCommon.getIconsTextureID;
 
 public class ESMInv extends AbstractButton implements IColorsGui {
@@ -26,18 +21,14 @@ public class ESMInv extends AbstractButton implements IColorsGui {
     private boolean drag = false;
 
     @Override
-    public void onPress(@NotNull InputWithModifiers inputWithModifiers) {
+    public void onPress() {
         SoundMufflerCommon.openMainScreen();
     }
 
     @Override
-    protected void renderContents(@NonNull GuiGraphics render, int i, int i1, float v) {
-        renderScrollingString(render, font, i, i1);
-    }
-
-    private void renderScrollingString(@NotNull GuiGraphics render, @NotNull Font font, int mouseX, int mouseY) {
+    public void renderScrollingString(@NotNull GuiGraphics render, @NotNull Font font, int mouseX, int mouseY) {
         if (this.visible) {
-            render.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX(), getY(), 132f, 47f, 11, 11, 256, 256); //button texure
+            render.blit(getIconsTextureID(), getX(), getY(), 132f, 47f, 11, 11, 256, 256); //button texure
             if (isHovered && !hold) {
                 render.drawStringWithBackdrop(font, Component.translatable("inventory.btn"), getX() - 8, getY() + this.height + 1, darkBG, whiteText);
             }
@@ -51,11 +42,11 @@ public class ESMInv extends AbstractButton implements IColorsGui {
     }
 
     @Override
-    public boolean mouseClicked(@NotNull MouseButtonEvent mouseButtonEvent, boolean success) {
-        if (mouseButtonEvent.button() == 1 && isMouseOver(mouseButtonEvent.x(), mouseButtonEvent.y())) {
+    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        if (pButton == 1 && isMouseOver(pMouseX, pMouseY)) {
             hold = true;
         }
-        return super.mouseClicked(mouseButtonEvent, success);
+        return super.mouseClicked(pMouseX, pMouseY, pButton);
     }
 
     @Override

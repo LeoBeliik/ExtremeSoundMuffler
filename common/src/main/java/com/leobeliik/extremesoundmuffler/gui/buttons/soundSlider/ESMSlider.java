@@ -6,18 +6,14 @@ import com.leobeliik.extremesoundmuffler.gui.buttons.ESMButton;
 import com.leobeliik.extremesoundmuffler.interfaces.IColorsGui;
 import com.leobeliik.extremesoundmuffler.interfaces.ISoundLists;
 import com.leobeliik.extremesoundmuffler.utils.DataManager;
-import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 import java.util.Locale;
 import static com.leobeliik.extremesoundmuffler.Constants.*;
 import static com.leobeliik.extremesoundmuffler.SoundMufflerCommon.getIconsTextureID;
@@ -61,7 +57,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 
 		//render slider icon when hovered
 		if (this.isHovered() && this.isMuffling) {
-			stack.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX() + (int) (sliderValue * (width - 3)) + 1, getY() + 2, 154, 59, 4, 9, 256, 256); //Slider
+			stack.blit(getIconsTextureID(), getX() + (int) (sliderValue * (width - 3)) + 1, getY() + 2, 154, 59, 4, 9, 256, 256); //Slider
 		}
 	}
 
@@ -80,7 +76,8 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 
 			//make the text scroll horizontally if is too long and the button is being hovered
 			if (this.isHovered() && !(btnToggleSound.isHovered() || btnPlaySound.isHovered()) && font.width(msgTruncated) > 205) {
-				renderScrollingStringOverContents(stack.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR), Component.literal(msgTruncated).withColor(aquaText), 2);
+				//renderScrollingString(stack.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR), Component.literal(msgTruncated).withColor(aquaText), 2);
+				renderScrollingString(stack, font, Component.literal(msgTruncated), this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), aquaText);
 			} else {
 				msgTruncated = font.plainSubstrByWidth(msgTruncated, 205);
 				//if is mufflind use green text, if hovering use aqua, otherwise use white!
@@ -89,19 +86,19 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		}
 	}
 
-	@Override
-	public void renderScrollingStringOverContents(@NonNull ActiveTextCollector textCollector, @NonNull Component component, int offset) {
+/*	@Override
+	public void renderScrollingString(GuiGraphics guiGraphics, Font font, Component text, int centerX, int minX, int minY, int maxX, int maxY, int color) {
 		int x1 = this.getX() + offset;
 		int x2 = this.getX() + this.getWidth() - offset;
 		int y1 = this.getY() - offset;
 		int y2 = this.getY() + this.getHeight();
 		textCollector.acceptScrolling(component, x1, x1, x2, y1, y2);
-	}
+	}*/
 
 	//draws the "rainbow" gradient in the background
 	private void drawGradient(GuiGraphics stack) {
 		if (isMuffling) {
-			stack.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX(), getY(), 0, 0, (int) (sliderValue * (width - 6)) + 5, height, 256, 256); //draw bg
+			stack.blit(getIconsTextureID(), getX(), getY(), 0, 0, (int) (sliderValue * (width - 6)) + 5, height, 256, 256); //draw bg
 		}
 	}
 
@@ -206,30 +203,30 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	}
 
 	@Override
-	protected void onDrag(MouseButtonEvent mouseButtonEvent, double d1, double d2) {
-		changeSliderValue((float) mouseButtonEvent.x());
-		super.onDrag(mouseButtonEvent, d1, d2);
+	protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+		changeSliderValue((float) mouseX);
+		super.onDrag(mouseX, mouseY, dragX, dragY);
 	}
 
 	@Override
-	public boolean mouseClicked(@NotNull MouseButtonEvent mouseButtonEvent, boolean success) {
-		if (this.visible && isMuffling && mouseButtonEvent.button() == 0) {
-			this.btnToggleSound.mouseClicked(mouseButtonEvent, success);
-			this.btnPlaySound.mouseClicked(mouseButtonEvent, success);
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (this.visible && isMuffling && button == 0) {
+			this.btnToggleSound.mouseClicked(mouseX, mouseY, button);
+			this.btnPlaySound.mouseClicked(mouseX, mouseY, button);
 
 			if (isHovered && isMuffling) {
-				changeSliderValue((float) mouseButtonEvent.x());
+				changeSliderValue((float) mouseX);
 				showSlider = true;
 				setFocused(true);
 			}
 		}
-		return super.mouseClicked(mouseButtonEvent, success);
+		return super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override
-	public boolean mouseReleased(@NotNull MouseButtonEvent mouseButtonEvent) {
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
 		setFocused(false);
-		return super.mouseReleased(mouseButtonEvent);
+		return super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	private void func_230979_b_() {

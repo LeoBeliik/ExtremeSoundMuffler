@@ -5,7 +5,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import java.util.*;
 import static com.leobeliik.extremesoundmuffler.Constants.*;
 
@@ -15,12 +15,12 @@ public class Anchor {
 
 	private BlockPos anchorPos;
 	private String name;
-	private Identifier dimension;
+	private ResourceLocation dimension;
 	private int radius;
 	private Map<String, Double> muffledSounds = new HashMap<>();
 	private List<String> muffledBlocks = new ArrayList<>();
 
-	public Anchor(String name, BlockPos anchorPos, Identifier dimension, int radius) {
+	public Anchor(String name, BlockPos anchorPos, ResourceLocation dimension, int radius) {
 		this.name = name;
 		this.anchorPos = anchorPos;
 		this.dimension = dimension;
@@ -87,11 +87,11 @@ public class Anchor {
 		return anchorPos != null ? String.valueOf(anchorPos.getZ()) : "";
 	}
 
-	public Identifier getDimension() {
+	public ResourceLocation getDimension() {
 		return dimension;
 	}
 
-	private void setDimension(Identifier dimension) {
+	private void setDimension(ResourceLocation dimension) {
 		this.dimension = dimension;
 	}
 
@@ -103,7 +103,7 @@ public class Anchor {
 		muffledBlocks.remove(sound);
 	}
 
-	public void editAnchor(String name, BlockPos anchorPos, Identifier dimension, int radius) {
+	public void editAnchor(String name, BlockPos anchorPos, ResourceLocation dimension, int radius) {
 		setName(name);
 		setAnchorPos(anchorPos);
 		setDimension(dimension);
@@ -134,8 +134,8 @@ public class Anchor {
 		if (world == null || player == null) return DEFAULT_VOLUME;
 
 		BlockPos soundPos = new BlockPos((int) sound.getX(), (int) sound.getY(), (int) sound.getZ());
-		Identifier dimID = world.dimension().identifier();
-		Identifier id = sound.getIdentifier();
+		ResourceLocation dimID = world.dimension().location();
+		ResourceLocation id = sound.getLocation();
 		String soundID = id.toString();
 		String mod = id.getNamespace().toLowerCase(Locale.ROOT);
 

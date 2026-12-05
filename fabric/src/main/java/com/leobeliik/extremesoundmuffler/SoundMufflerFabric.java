@@ -15,7 +15,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import java.util.HashMap;
 import java.util.Map;
@@ -66,8 +65,8 @@ public class SoundMufflerFabric implements ClientModInitializer {
     }
 
     //save the new coordinates for the inv button
-    private static boolean onMouseReleasePre(Screen screen, MouseButtonEvent mouseButtonEvent, boolean b) {
-        if (mouseButtonEvent.button() == 1) {
+    private static void onMouseReleasePre(Screen screen, double pMouseX, double pMouseY, int pButton) {
+        if (pButton == 1) {
             for (GuiEventListener widget : screen.children()) {
                 if (widget instanceof ESMInv btn && btn.isHovered()) {
                     if (screen instanceof CreativeModeInventoryScreen) {
@@ -79,16 +78,15 @@ public class SoundMufflerFabric implements ClientModInitializer {
                         FabricConfig.setInvButtonVertical(btn.getY());
                         FabricConfig.updateConfig(new JanksonValueSerializer(false));
                     }
-                    return true;
+                    break;
                 }
             }
         }
-        return false;
     }
 
     //change global and local config save
-    private static void onMouseClickPre(Screen screen, MouseButtonEvent mouse) {
-        if (mouse.button() == 0 && screen instanceof MufflerScreen MS) {
+    private static void onMouseClickPre(Screen screen, double pMouseX, double pMouseY, int pButton) {
+        if (pButton == 0 && screen instanceof MufflerScreen MS) {
             if (MS.btnGlobal.isHovered()) {
                 FabricConfig.setGlobalConfig(!MS.btnGlobal.isToggled());
                 useGlobalConfig = FabricConfig.getGlobalConfig();
@@ -100,7 +98,6 @@ public class SoundMufflerFabric implements ClientModInitializer {
                 FabricConfig.disableShamelessPlug();
                 FabricConfig.updateConfig(new JanksonValueSerializer(false));
             }
-
         }
     }
 

@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -38,7 +39,7 @@ public class SoundMufflerNeoForge {
         isCustomSkinLoader = ModList.get().isLoaded("customskinloader");
     }
 
-    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = Constants.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public class ClientModListener {
         @SubscribeEvent
         public static void keyRegistry(final RegisterKeyMappingsEvent event) {
@@ -46,6 +47,7 @@ public class SoundMufflerNeoForge {
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent //on mod keybind press
     public void onKeyInput(InputEvent.Key event) {
         if (soundMufflerKey.consumeClick()) {
@@ -53,6 +55,7 @@ public class SoundMufflerNeoForge {
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent //load data when player joins the world
     public void onPlayerJoin(ClientPlayerNetworkEvent.LoggingIn event) {
         useGlobalConfig = NeoForgeConfig.getGlobalConfig();
@@ -71,6 +74,7 @@ public class SoundMufflerNeoForge {
         tempDisabledPlug = false;
     }
 
+    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent //save the new coordinates for the inv button
     public void onMouseRelease(ScreenEvent.MouseButtonReleased.Post event) {
         if (event.getButton() == 1) {
@@ -88,6 +92,7 @@ public class SoundMufflerNeoForge {
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent //change global and local config save
     public void onMouseClick(ScreenEvent.MouseButtonPressed.Pre event) {
         if (event.getButton() == 0 && event.getScreen() instanceof MufflerScreen MS) {

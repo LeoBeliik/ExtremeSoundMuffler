@@ -3,10 +3,7 @@ package com.leobeliik.extremesoundmuffler.gui.buttons;
 import com.leobeliik.extremesoundmuffler.interfaces.IColorsGui;
 import com.leobeliik.extremesoundmuffler.utils.Anchor;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.NonNull;
 import static com.leobeliik.extremesoundmuffler.Constants.font;
 import static com.leobeliik.extremesoundmuffler.SoundMufflerCommon.getIconsTextureID;
 
@@ -22,22 +19,22 @@ public class ESMAnchor extends ESMButton implements IColorsGui {
     }
 
     @Override
-    protected void renderContents(@NonNull GuiGraphics guiGraphics, int mouseX, int mouseY, float v) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX(), getY(), 0, this.getTextureY(), this.getWidth(), this.getHeight(), 256, 256); //button texure
+    protected void renderWidget(GuiGraphics stack, int mouseX, int mouseY, float v) {
+        stack.blit(getIconsTextureID(), getX(), getY(), 0, this.getTextureY(), this.getWidth(), this.getHeight(), 256, 256); //button texure
 
         //render text like this because I don't like how the default text looks like
-        if (!this.message.equals(Component.empty())) {
+        if (!this.getMessage().equals(Component.empty())) {
             float centerX = this.getX() + this.getWidth() / 2F - font.width(this.getMessage()) / 2F;
             int textColor = this.isHovered() ? aquaText : whiteText;
-            guiGraphics.drawString(font, this.getMessage(), (int) centerX, this.getY() + 3, textColor, this.isSelected());
+            stack.drawString(font, this.getMessage(), (int) centerX, this.getY() + 3, textColor, this.isSelected());
         }
     }
 
     @Override
-    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean click) {
-        if (scroll && event.x() < this.getX() + 15)
+    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        if (scroll && pMouseX < this.getX() + 15)
             return false;
-        return super.mouseClicked(event, click);
+        return super.mouseClicked(pMouseX, pMouseY, pButton);
     }
 
     public Anchor getAnchor() {

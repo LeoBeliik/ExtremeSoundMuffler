@@ -7,13 +7,14 @@ import com.leobeliik.extremesoundmuffler.interfaces.ISoundLists;
 import com.leobeliik.extremesoundmuffler.utils.Anchor;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SoundEngine.class)
@@ -34,7 +35,7 @@ public abstract class SoundMixin implements ISoundLists {
 
     //Capture non tickable sounds
     @Inject(at = @At("HEAD"), method = "play")
-    private void esm_captureTickableSoundVolume(SoundInstance sound, CallbackInfoReturnable cir) {
+    private void esm_captureTickableSoundVolume(SoundInstance sound, CallbackInfo ci) {
         esmSound = sound;
     }
 
@@ -49,18 +50,18 @@ public abstract class SoundMixin implements ISoundLists {
 
         //don't care about forbidden sounds or from the psb
         if (tempSound != null && tempSound.getSound() != null && !ESMPlay.isFromPSB()) {
-	        Identifier id = tempSound.getIdentifier();
+	        ResourceLocation id = tempSound.getLocation();
             //make sure some mods don't decide to make null stuff
 	        //noinspection ConstantValue
 	        if (id == null) return volume;
 
-            String soundIdentifier = id.toString();
+            String soundResourceLocation = id.toString();
 
             if (!esm_isForbidden(tempSound)) { //TODO find a better way to do this
                 //remove sound to prevent repeated sounds and maintains the desired order
-                recentSoundsList.remove(soundIdentifier);
+                recentSoundsList.remove(soundResourceLocation);
                 //add sound to recent sounds list
-                recentSoundsList.add(soundIdentifier);
+                recentSoundsList.add(soundResourceLocation);
             }
 
             float tempVolume = tempSound.getVolume();
@@ -72,13 +73,13 @@ public abstract class SoundMixin implements ISoundLists {
                 tempVolume = 1F;
             }
 
-            Double muffledValue = muffledSounds.get(soundIdentifier);
-            if (muffledValue != null) { // normal sounds, full identifier (minecraft:break)
+            Double muffledValue = muffledSounds.get(soundResourceLocation);
+            if (muffledValue != null) { // normal sounds, full ResourceLocation (minecraft:break)
                 return (float) (tempVolume * muffledValue);
             }
 
             muffledValue = muffledSounds.get(modName);
-            if (muffledValue != null) { // for mods, non-working identifiers
+            if (muffledValue != null) { // for mods, non-working ResourceLocations
                 return (float) (tempVolume * muffledValue);
             }
 
@@ -100,7 +101,7 @@ public abstract class SoundMixin implements ISoundLists {
     }
 
     @Inject(at = @At("RETURN"), method = "play")
-    private void esm_clearSound(SoundInstance sound, CallbackInfoReturnable cir) {
+    private void esm_clearSound(SoundInstance sound, CallbackInfo ci) {
         esmSound = null;
     }
 
@@ -108,7 +109,7 @@ public abstract class SoundMixin implements ISoundLists {
     private static boolean esm_isForbidden(SoundInstance sound) {
         if (forbiddenSounds.isEmpty()) return false;
 
-        return forbiddenCache.computeIfAbsent(sound.getIdentifier().toString(), loc -> {
+        return forbiddenCache.computeIfAbsent(sound.getLocation().toString(), loc -> {
             for (String fs : forbiddenSounds) {
                 if (loc.contains(fs)) return true;
             }

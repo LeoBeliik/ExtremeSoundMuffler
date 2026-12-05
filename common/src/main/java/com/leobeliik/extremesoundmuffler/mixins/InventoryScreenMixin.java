@@ -3,12 +3,10 @@ package com.leobeliik.extremesoundmuffler.mixins;
 import com.leobeliik.extremesoundmuffler.CommonConfig;
 import com.leobeliik.extremesoundmuffler.gui.buttons.ESMInv;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,13 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(InventoryScreen.class)
-public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<InventoryMenu> {
-
+public abstract class InventoryScreenMixin extends EffectRenderingInventoryScreen<InventoryMenu> {
     @Unique
     private ESMInv esm_invButton = new ESMInv(esm_getIBX(), esm_getIBY());
 
-    public InventoryScreenMixin(Player player) {
-        super(player.inventoryMenu, new CraftingRecipeBookComponent(player.inventoryMenu), player.getInventory(), Component.translatable("container.crafting"));
+    public InventoryScreenMixin(InventoryMenu inventoryMenu, Inventory inventory, Component component) {
+        super(inventoryMenu, inventory, component);
     }
 
     //Renders the inventory button if enabled in config
@@ -48,8 +45,8 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"))
-    private void esm_onMouseReleased(MouseButtonEvent mouseButtonEvent, CallbackInfoReturnable cir) {
-        if (esm_invButton.hold && mouseButtonEvent.button() == 1) {
+    private void esm_onMouseReleased(double mouseX, double mouseY, int button, CallbackInfoReturnable cir) {
+        if (esm_invButton.hold && button == 1) {
             esm_invButton.setX(esm_invButton.getX() - leftPos);
             esm_invButton.setY(esm_invButton.getY() - topPos);
             esm_invButton.hold = false;

@@ -4,14 +4,12 @@ import com.leobeliik.extremesoundmuffler.Constants;
 import com.leobeliik.extremesoundmuffler.gui.buttons.ESMButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 
 import java.util.Random;
 
@@ -28,21 +26,21 @@ public class ESMPlay extends ESMButton {
     }
 
     @Override
-    public void onPress(@NotNull InputWithModifiers inputWithModifiers) {
+    public void onPress() {
         isFromPSB = false;
     }
 
     @Override
-    public void playDownSound(@NonNull SoundManager soundHandler) {
+    public void playDownSound(@NotNull SoundManager soundHandler) {
         isFromPSB = true;
         SoundEvent sound;
 
         if (slider.screen.btnBlocks.isSelected()) {
             Random rand = new Random();
             //get a random sound from the block
-            sound = SoundEvent.createVariableRangeEvent(Identifier.parse(Constants.CACHE_BLOCK_SOUNDS.get(buttonSound).get(rand.nextInt(5))));
+            sound = SoundEvent.createVariableRangeEvent(ResourceLocation.parse(Constants.CACHE_BLOCK_SOUNDS.get(buttonSound).get(rand.nextInt(5))));
         } else {
-            sound = SoundEvent.createVariableRangeEvent(Identifier.parse(buttonSound));
+            sound = SoundEvent.createVariableRangeEvent(ResourceLocation.parse(buttonSound));
         }
 
         var handler = SimpleSoundInstance.forUI(sound, 1.0F);

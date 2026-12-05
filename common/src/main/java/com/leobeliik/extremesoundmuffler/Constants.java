@@ -26,17 +26,17 @@ public class Constants {
 
 	public static void loadBlockSounds(List<Block> blocks) {
 	    blocks.forEach(block -> CACHE_BLOCK_SOUNDS.put(block.getName().getString(), List.of(
-			    block.defaultBlockState().getSoundType().getBreakSound().location().toString(),
-			    block.defaultBlockState().getSoundType().getFallSound().location().toString(),
-			    block.defaultBlockState().getSoundType().getHitSound().location().toString(),
-			    block.defaultBlockState().getSoundType().getPlaceSound().location().toString(),
-			    block.defaultBlockState().getSoundType().getStepSound().location().toString()
+			    block.defaultBlockState().getSoundType().getBreakSound().getLocation().toString(),
+			    block.defaultBlockState().getSoundType().getFallSound().getLocation().toString(),
+			    block.defaultBlockState().getSoundType().getHitSound().getLocation().toString(),
+			    block.defaultBlockState().getSoundType().getPlaceSound().getLocation().toString(),
+			    block.defaultBlockState().getSoundType().getStepSound().getLocation().toString()
 	    )));
     }
 
 	public static void cacheAllSounds() {
 		if (ALL_SOUNDS_CACHE.isEmpty())
-			BuiltInRegistries.SOUND_EVENT.forEach(k -> ALL_SOUNDS_CACHE.add(k.location().toString()));
+			BuiltInRegistries.SOUND_EVENT.forEach(k -> ALL_SOUNDS_CACHE.add(k.getLocation().toString()));
 	}
 
 	public static void setMinecraft() {

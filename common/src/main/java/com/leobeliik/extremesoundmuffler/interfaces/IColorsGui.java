@@ -3,7 +3,8 @@ package com.leobeliik.extremesoundmuffler.interfaces;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
+
 import java.util.Locale;
 
 public interface IColorsGui {
@@ -14,10 +15,10 @@ public interface IColorsGui {
     int grayText = 0xffBBBBBB;
     int redText = 0xffbb0000;
     int blackText = 0xff000000;
-    int darkBG = ARGB.color(255, 0, 0, 0);
-    int brightBG = ARGB.color(200, 50, 50, 50);
-    int goldBG = ARGB.color(100, 255, 215, 0);
-    int whiteBG = ARGB.color(255, 255, 255, 255);
+    int darkBG = FastColor.ARGB32.color(255, 0, 0, 0);
+    int brightBG = FastColor.ARGB32.color(200, 50, 50, 50);
+    int goldBG = FastColor.ARGB32.color(100, 255, 215, 0);
+    int whiteBG = FastColor.ARGB32.color(255, 255, 255, 255);
 
     default void setFGColor(AbstractWidget button, String color) {
         MutableComponent message = button.getMessage().copy();
