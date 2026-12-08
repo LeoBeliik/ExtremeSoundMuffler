@@ -8,15 +8,13 @@ import com.leobeliik.extremesoundmuffler.interfaces.ISoundLists;
 import com.leobeliik.extremesoundmuffler.utils.DataManager;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import java.util.Locale;
 import static com.leobeliik.extremesoundmuffler.Constants.*;
@@ -44,9 +42,8 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		setBtnPlaySound(sound);
 	}
 
-
 	@Override
-	public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor stack, int mouseX, int mouseY, float partialTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor stack) {
 		//--------------- Render Button when not hovering ---------------//
 		isMuffling = getFGColor(getText(), "green");
 		//row highlight
@@ -61,7 +58,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 
 		//render slider icon when hovered
 		if (this.isHovered() && this.isMuffling) {
-			stack.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX() + (int) (sliderValue * (width - 3)) + 1, getY() + 2, 154, 59, 4, 9, 256, 256); //Slider
+			stack.blit(GuiPipeline.TEXTURED, getIconsTextureID(), getX() + (int) (sliderValue * (width - 3)) + 1, getY() + 2, 154, 59, 4, 9, 256, 256); //Slider
 		}
 	}
 
@@ -101,14 +98,15 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	//draws the "rainbow" gradient in the background
 	private void drawGradient(GuiGraphicsExtractor stack) {
 		if (isMuffling) {
-			stack.blit(RenderPipelines.GUI_TEXTURED, getIconsTextureID(), getX(), getY(), 0, 0, (int) (sliderValue * (width - 6)) + 5, height, 256, 256); //draw bg
+			stack.blit(GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA, getIconsTextureID(), getX(), getY(), 0, 0, (int) (sliderValue * (width - 6)) + 5, height, 256, 256); //draw bg
 		}
 	}
 
+	@Override
 	public void setVisible(boolean b) {
 		this.visible = b;
-		this.getBtnToggleSound().visible = b;
-		this.getBtnPlaySound().visible = b;
+		this.getBtnToggleSound().setVisible(b);
+		this.getBtnPlaySound().setVisible(b);
 	}
 
 	@Override
@@ -197,7 +195,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	//from vanilla
 	private void setSliderValue(double value) {
 		double d0 = sliderValue;
-		sliderValue = Mth.clamp(value, 0.0D, 0.9D);
+		sliderValue = Math.clamp(value, 0.0D, 0.9D);
 		if (d0 != sliderValue) {
 			func_230972_a_();
 		}
@@ -212,7 +210,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	}
 
 	@Override
-	public boolean mouseClicked(@NotNull MouseButtonEvent mouseButtonEvent, boolean success) {
+	public boolean mouseClicked(@NonNull MouseButtonEvent mouseButtonEvent, boolean success) {
 		if (this.visible && isMuffling && mouseButtonEvent.button() == 1) {
 			this.btnToggleSound.mouseClicked(mouseButtonEvent, success);
 			this.btnPlaySound.mouseClicked(mouseButtonEvent, success);
@@ -227,7 +225,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	}
 
 	@Override
-	public boolean mouseReleased(@NotNull MouseButtonEvent mouseButtonEvent) {
+	public boolean mouseReleased(@NonNull MouseButtonEvent mouseButtonEvent) {
 		setFocused(false);
 		return super.mouseReleased(mouseButtonEvent);
 	}

@@ -8,7 +8,6 @@ import com.leobeliik.extremesoundmuffler.utils.Anchor;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +23,6 @@ public abstract class SoundMixin implements ISoundLists {
     */
 
     @Unique
-    @Nullable
     private SoundInstance esmSound;
 
     @Inject(at = @At("HEAD"), method = "calculateVolume(Lnet/minecraft/client/resources/sounds/SoundInstance;)F")
@@ -38,7 +36,7 @@ public abstract class SoundMixin implements ISoundLists {
         esmSound = sound;
     }
 
-    @ModifyArg(index = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"),
+    @ModifyArg(index = 0, at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F"),
             method = "calculateVolume(FLnet/minecraft/sounds/SoundSource;)F")
     private float esm_setVolume(float volume) {
         //if we are not muffling, sounds return the normal volume
@@ -48,7 +46,8 @@ public abstract class SoundMixin implements ISoundLists {
         SoundInstance tempSound = esmSound;
 
         //don't care about forbidden sounds or from the psb
-        if (tempSound != null && tempSound.getSound() != null && !ESMPlay.isFromPSB()) {
+	    //noinspection ConstantValue
+	    if (tempSound != null && tempSound.getSound() != null && !ESMPlay.isFromPSB()) {
 	        Identifier id = tempSound.getIdentifier();
             //make sure some mods don't decide to make null stuff
 	        //noinspection ConstantValue

@@ -28,19 +28,20 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
     }
 
     //Renders the inventory button if enabled in config
-    @Inject(method = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;init()V", at = @At("HEAD"))
-    private void esm_inventoryScreenInit(CallbackInfo CI) {
+    @Override
+    protected void init() {
         if (!CommonConfig.get().disableInventoryButton().get()) {
             this.addRenderableWidget(esm_invButton);
         }
+        super.init();
     }
 
     //Move the button when the recipe book gui opens
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void esm_inventoryScreenRender(GuiGraphicsExtractor render, int mouseX, int mouseY, float tick, CallbackInfo ci) {
+    private void esm_inventoryScreenRender(GuiGraphicsExtractor stack, CallbackInfo ci) {
         if (esm_invButton.hold) {
-            esm_invButton.setX(mouseX - 6);
-            esm_invButton.setY(mouseY - 6);
+            esm_invButton.setX(stack.mouseX() - 6);
+            esm_invButton.setY(stack.mouseY() - 6);
         } else {
             esm_invButton.setX(esm_getIBX());
             esm_invButton.setY(esm_getIBY());

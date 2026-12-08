@@ -10,9 +10,8 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.sounds.SoundSource;
 import org.jspecify.annotations.NonNull;
-
 import java.util.Random;
 
 public class ESMPlay extends ESMButton {
@@ -28,7 +27,7 @@ public class ESMPlay extends ESMButton {
     }
 
     @Override
-    public void onPress(@NotNull InputWithModifiers inputWithModifiers) {
+    public void onPress(@NonNull InputWithModifiers inputWithModifiers) {
         isFromPSB = false;
     }
 
@@ -45,7 +44,7 @@ public class ESMPlay extends ESMButton {
             sound = SoundEvent.createVariableRangeEvent(Identifier.parse(buttonSound));
         }
 
-        var handler = SimpleSoundInstance.forUI(sound, 1.0F);
+        var handler = SimpleSoundInstance.forPreview(sound, SoundSource.UI, 1.0F);
         if (!soundHandler.isActive(handler)) {
             soundHandler.play(handler);
         } else {

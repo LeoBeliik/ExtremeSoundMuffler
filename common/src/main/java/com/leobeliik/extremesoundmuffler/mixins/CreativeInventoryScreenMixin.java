@@ -40,16 +40,16 @@ public abstract class CreativeInventoryScreenMixin extends AbstractContainerScre
 
     //Move the button when the recipe book gui opens
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void esm_creativeInventoryScreenRender(GuiGraphicsExtractor render, int mouseX, int mouseY, float tick, CallbackInfo ci) {
-        esm_creativeInvButton.visible = selectedTab.getType() == CreativeModeTab.Type.INVENTORY;
+    private void esm_creativeInventoryScreenRender(GuiGraphicsExtractor stack, CallbackInfo ci) {
+        esm_creativeInvButton.setVisible(selectedTab.getType() == CreativeModeTab.Type.INVENTORY);
 
-        if (esm_creativeInvButton.visible) {
+        if (esm_creativeInvButton.isVisible()) {
             if (!esm_creativeInvButton.hold) {
                 esm_creativeInvButton.setX(esm_getCIBX());
                 esm_creativeInvButton.setY(esm_getCIBY());
             } else {
-                esm_creativeInvButton.setX(mouseX - 6);
-                esm_creativeInvButton.setY(mouseY - 6);
+                esm_creativeInvButton.setX(stack.mouseX() - 6);
+                esm_creativeInvButton.setY(stack.mouseY() - 6);
             }
         }
     }
@@ -57,7 +57,7 @@ public abstract class CreativeInventoryScreenMixin extends AbstractContainerScre
     //Fabric can't do shit by itself
     @Inject(method = "mouseReleased", at = @At("HEAD"))
     private void esm_onMouseReleased(MouseButtonEvent mouseButtonEvent, CallbackInfoReturnable cir) {
-        if (esm_creativeInvButton.visible && esm_creativeInvButton.hold && mouseButtonEvent.button() == 3) {
+        if (esm_creativeInvButton.isVisible() && esm_creativeInvButton.hold && mouseButtonEvent.button() == 3) {
             esm_creativeInvButton.setX(esm_creativeInvButton.getX() - leftPos);
             esm_creativeInvButton.setY(esm_creativeInvButton.getY() - topPos);
             esm_creativeInvButton.hold = false;
