@@ -1,1 +1,2 @@
-Fixed ESM screen not properly closing the inventory screen when opening it from the inventory button.
+Backported v4 to 1.21.1
+Added animations for muffling sounds!
