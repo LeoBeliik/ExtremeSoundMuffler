@@ -9,6 +9,7 @@ import static com.leobeliik.extremesoundmuffler.Constants.MOD_ID;
 import static com.leobeliik.extremesoundmuffler.Constants.darkMode;
 
 public class SoundMufflerCommon {
+    public static int i = 0;
 
     //whether should use the dark or light textures
     public static ResourceLocation getMainScreenTextureID() {

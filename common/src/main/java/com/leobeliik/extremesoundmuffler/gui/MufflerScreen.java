@@ -248,6 +248,8 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double directionH, double directionV) {
+		if (isAnchorNewScreen) return false;
+
 		double dir = directionH == 0 ? directionV : directionH;
 
 		if (anchor != null && btnAnchorList.isToggled()) {
@@ -348,21 +350,11 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 	private void postInit() {
 		swapTabs(tabCurrent.equals("anchor") ? tabAnchors : tabGeneral);
 		switch (btnCurrent) {
-			case "recent":
-				setSelected(btnRecent);
-				break;
-			case "all":
-				setSelected(btnAll);
-				break;
-			case "muffled":
-				setSelected(btnMuffled);
-				break;
-			case "blocks":
-				setSelected(btnBlocks);
-				break;
-			case "mods":
-				setSelected(btnMods);
-				break;
+			case "recent" -> setSelected(btnRecent);
+			case "all" -> setSelected(btnAll);
+			case "muffled" -> setSelected(btnMuffled);
+			case "blocks" -> setSelected(btnBlocks);
+			case "mods" -> setSelected(btnMods);
 		}
 	}
 
@@ -534,8 +526,8 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 
 	private void addAnchorButtons() {
 		addRenderableWidget(btnAnchorList = new ESMButton(getX() + 20, getY() + 20, 66, 47, 11, b -> {
-			boolean toggle = ((ESMButton) b).isToggled();
 			((ESMButton) b).toggle();
+			boolean toggle = ((ESMButton) b).isToggled();
 			step = (double) ((maxYAnchorButton - minYAnchorButton) - 8) / (anchorList.size() - 11);
 			setAnchorListButtons();
 			btnAnchorNew.setVisible(!toggle);

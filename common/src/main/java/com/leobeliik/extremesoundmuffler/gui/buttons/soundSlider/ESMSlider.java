@@ -22,8 +22,8 @@ import static com.leobeliik.extremesoundmuffler.SoundMufflerCommon.getIconsTextu
 public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui {
 
 	private static boolean showSlider = false;
-	private final String sound;
 	final MufflerScreen screen;
+	private final String sound;
 	private final int bg;
 	private double sliderValue;
 	private boolean isMuffling = false;
@@ -115,23 +115,6 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		this.getBtnPlaySound().setY(y + 1);
 	}
 
-	private void setBtnToggleSound(String sound) {
-		int x = CommonConfig.get().leftButtons().get() ? getX() - 23 : getX() + getWidth();
-		btnToggleSound = new ESMButton(x, getY() + 1, 132, 47, 11, b -> {
-			if (screen.btnBlocks.isSelected()) {
-				setMufflingBlocks(sound);
-			} else if (screen.btnMods.isSelected()) {
-				setMufflingMods(sound);
-			} else {
-				setMufflingSounds(sound);
-			}
-
-			((ESMButton) b).toggle();
-
-			DataManager.saveData();
-		}, isMuffling ? Component.translatable("slider.btn.muffler.unmuffle") : Component.translatable("slider.btn.muffler.muffle"));
-	}
-
 	private void setMufflingSounds(String sound) {
 		if (isMuffling) {
 			screen.removeSoundMuffled(sound);
@@ -173,6 +156,27 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		return btnToggleSound;
 	}
 
+	private void setBtnToggleSound(String sound) {
+		int x = CommonConfig.get().leftButtons().get() ? getX() - 23 : getX() + getWidth();
+		btnToggleSound = new ESMButton(x, getY() + 1, 132, 47, 11, b -> {
+			if (screen.btnBlocks.isSelected()) {
+				setMufflingBlocks(sound);
+			} else if (screen.btnMods.isSelected()) {
+				setMufflingMods(sound);
+			} else {
+				setMufflingSounds(sound);
+			}
+
+			((ESMButton) b).toggle();
+
+			DataManager.saveData();
+		}, isMuffling ? Component.translatable("slider.btn.muffler.unmuffle") : Component.translatable("slider.btn.muffler.muffle"));
+	}
+
+	public ESMPlay getBtnPlaySound() {
+		return btnPlaySound;
+	}
+
 	private void setBtnPlaySound(String sound) {
 		//prevent it to work when the Mods tabs is selected or on "EVERYTHING"
 		boolean shouldExist = !this.screen.btnMods.isSelected() && !sound.equals(EVERYTHING);
@@ -183,12 +187,14 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		btnPlaySound.active = shouldExist;
 	}
 
-	public ESMPlay getBtnPlaySound() {
-		return btnPlaySound;
-	}
-
 	private void changeSliderValue(double mouseX) {
-		setSliderValue((mouseX - (getX() + 4)) / (width - 8));
+		if (isMuffling) {
+			setSliderValue((mouseX - (getX() + 4)) / (width - 8));
+			showSlider = true;
+			setFocused(true);
+		} else {
+			showSlider = false;
+		}
 	}
 
 	//from vanilla
@@ -210,15 +216,8 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (this.visible && isMuffling && button == 0) {
-			this.btnToggleSound.mouseClicked(mouseX, mouseY, button);
-			this.btnPlaySound.mouseClicked(mouseX, mouseY, button);
-
-			if (isHovered && isMuffling) {
-				changeSliderValue((float) mouseX);
-				showSlider = true;
-				setFocused(true);
-			}
+		if (this.visible && button == 0 && isHovered) {
+			changeSliderValue((float) mouseX);
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
 	}
