@@ -26,6 +26,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	private final String sound;
 	private final int bg;
 	private double sliderValue;
+	private double targetAnimationValue;
 	private boolean isMuffling = false;
 	private ESMButton btnToggleSound;
 	private ESMPlay btnPlaySound;
@@ -47,24 +48,26 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		isMuffling = getFGColor(getText(), "green");
 		//row highlight
 		stack.fill(getX(), getY(), getX() + width - 1, getY() + height, bg);
-		drawGradient(stack);
+		drawGradient(stack, sliderValue);
+		renderAnimation(stack);
 		float v = isMuffling ? 202F : 213F;
 
 		//--------------- Render buttons BG ---------------//
 		btnToggleSound.setToggle(isMuffling);
 		//--------------- Render Slider Text ---------------//
-		this.drawMessage(stack);
+		if (targetAnimationValue == 0)
+			this.drawMessage(stack);
 
 		//render slider icon when hovered
-		if (this.isHovered() && this.isMuffling) {
-			stack.blit(getIconsTextureID(), getX() + (int) (sliderValue * (width - 3)) + 1, getY() + 2, 154, 59, 4, 9, 256, 256); //Slider
+		if (this.isHovered() && this.isMuffling && targetAnimationValue == 0) {
+			drawSlider(stack, sliderValue);
 		}
 	}
 
 	private void drawMessage(GuiGraphics stack) {
 		int v = Math.max(width, font.width(getMessage().getString()));
 		if (showSlider && isFocused() && isHovered()) {
-			stack.drawCenteredString(font, Component.translatable("slider.btn.volume", (int) (sliderValue * 100)), getX() + (width / 2), getY() + 2, aquaText);
+			drawVolumeText(stack, sliderValue);
 		} else {
 			String msgTruncated = getMessage().getString();
 
@@ -86,20 +89,29 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 		}
 	}
 
-/*	@Override
-	public void renderScrollingString(GuiGraphics guiGraphics, Font font, Component text, int centerX, int minX, int minY, int maxX, int maxY, int color) {
-		int x1 = this.getX() + offset;
-		int x2 = this.getX() + this.getWidth() - offset;
-		int y1 = this.getY() - offset;
-		int y2 = this.getY() + this.getHeight();
-		textCollector.acceptScrolling(component, x1, x1, x2, y1, y2);
-	}*/
+	private void renderAnimation(GuiGraphics stack) {
+		if (targetAnimationValue != 0) {
+			targetAnimationValue = Mth.lerp(0.035, targetAnimationValue, sliderValue);
+			drawGradient(stack, targetAnimationValue);
+			drawVolumeText(stack, targetAnimationValue);
+			drawSlider(stack, targetAnimationValue);
+			if (Math.abs(targetAnimationValue) < sliderValue + 0.0005) targetAnimationValue = 0;
+		}
+	}
+
+	private void drawSlider(GuiGraphics stack, double value) {
+		stack.blit(getIconsTextureID(), getX() + (int) (value * (width - 3)) + 1, getY() + 2, 154, 59, 4, 9, 256, 256); //Slider
+	}
 
 	//draws the "rainbow" gradient in the background
-	private void drawGradient(GuiGraphics stack) {
+	private void drawGradient(GuiGraphics stack, double value) {
 		if (isMuffling) {
-			stack.blit(getIconsTextureID(), getX(), getY(), 0, 0, (int) (sliderValue * (width - 6)) + 5, height, 256, 256); //draw bg
+			stack.blit(getIconsTextureID(), getX(), getY(), 0, 0, (int) (value * (width - 6)) + 5, height, 256, 256); //draw bg
 		}
+	}
+
+	private void drawVolumeText(GuiGraphics stack, double value) {
+		stack.drawCenteredString(font, Component.translatable("slider.btn.volume", (int) (value * 100)), getX() + (width / 2), getY() + 2, aquaText); //text volume
 	}
 
 	public void setVisible(boolean b) {
@@ -159,6 +171,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	private void setBtnToggleSound(String sound) {
 		int x = CommonConfig.get().leftButtons().get() ? getX() - 23 : getX() + getWidth();
 		btnToggleSound = new ESMButton(x, getY() + 1, 132, 47, 11, b -> {
+			targetAnimationValue = ((ESMButton) b).isToggled() ?  0D : 0.95D;
 			if (screen.btnBlocks.isSelected()) {
 				setMufflingBlocks(sound);
 			} else if (screen.btnMods.isSelected()) {
@@ -188,6 +201,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	}
 
 	private void changeSliderValue(double mouseX) {
+		targetAnimationValue = 0;
 		if (isMuffling) {
 			setSliderValue((mouseX - (getX() + 4)) / (width - 8));
 			showSlider = true;
@@ -200,7 +214,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 	//from vanilla
 	private void setSliderValue(double value) {
 		double d0 = sliderValue;
-		sliderValue = Mth.clamp(value, 0.0D, 0.9D);
+		sliderValue = Mth.clamp(value, 0.0D, 0.95D);
 		if (d0 != sliderValue) {
 			func_230972_a_();
 		}
