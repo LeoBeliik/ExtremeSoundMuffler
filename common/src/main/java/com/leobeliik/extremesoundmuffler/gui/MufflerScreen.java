@@ -46,7 +46,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 	private final boolean isAnchorsDisabled = cfg.disableAnchors().get() || isCustomSkinLoader, isLawful = cfg.lawfulAllList().get(), leftButtons = cfg.leftButtons().get();
 	private final Screen parent;
 	public ESMButton btnMuffled, btnMods, btnBlocks, btnGlobal, btnNever;
-	private boolean isAnchorScreen, isAnchorList, isDragging, isNameInUse;
+	private boolean isAnchorNewScreen, isAnchorList, isDragging, isNameInUse;
 	private int minYButton, maxYButton, minYAnchorButton, maxYAnchorButton, scrollDelta;
 	private double scrollerY, step;
 	private List<AbstractWidget> newAnchorScreenButtons = new ArrayList<>(9), anchorButtonsList = new ArrayList<>(), sliderButtonList = new ArrayList<>();
@@ -64,7 +64,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 	private MufflerScreen(Component title, Anchor anchor) {
 		super(title);
 		screenTitle = title;
-		this.isAnchorScreen = false;
+		this.isAnchorNewScreen = false;
 		this.parent = minecraft.gui.screen();
 		minecraft.setScreenAndShow(this);
 		setNewAnchorButtons();
@@ -113,7 +113,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		String anchorBarZ = barAnchorZ.getValue();
 		String anchorBarDim = barAnchorDim.getValue();
 		String anchorBarRange = barAnchorRange.getValue();
-		boolean anchorScreenOn = isAnchorScreen;
+		boolean anchorScreenOn = isAnchorNewScreen;
 		boolean isEdit = btnAnchorEdit.isSelected();
 		toggleAnchorScreen(false);
 
@@ -180,7 +180,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 
 		if (!isAnchorsDisabled) {
 			//render anchor fake "screen"
-			if (isAnchorScreen) {
+			if (isAnchorNewScreen) {
 				renderNewAnchorScreen(stack, stack.mouseX(), stack.mouseY());
 			}
 
@@ -218,6 +218,8 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 				isAnchorList = false;
 				toggleButtons(!btnAnchorList.isToggled());
 				setAnchorListButtons();
+			} else if (isAnchorNewScreen && noBarsFocused()) {
+				toggleAnchorScreen(false);
 			} else if (noBarsFocused()) {
 				this.onClose();
 			}
@@ -241,6 +243,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double directionH, double directionV) {
+		if (isAnchorNewScreen) return false;
 		double dir = directionH == 0 ? directionV : directionH;
 
 		if (anchor != null && btnAnchorList.isToggled()) {
@@ -277,8 +280,16 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 				updateButtons();
 				return true;
 			}
+		} //allow bars in new anchor screen to be unfocused
+		if (isAnchorNewScreen) {
+			barAnchorName.setFocused(barAnchorName.isHovered());
+			barAnchorX.setFocused(barAnchorX.isHovered());
+			barAnchorY.setFocused(barAnchorY.isHovered());
+			barAnchorZ.setFocused(barAnchorZ.isHovered());
+			barAnchorDim.setFocused(barAnchorDim.isHovered());
+			barAnchorRange.setFocused(barAnchorRange.isHovered());
 		} else {
-			barSearch.setFocused(barSearch.isMouseOver(event.x(), event.y()));
+			barSearch.setFocused(barSearch.isHovered());
 			if (btnAnchorList.isToggled() && event.x() >= getX() + 19 && event.x() <= getX() + 32) {
 				isDragging = true;
 			}
@@ -606,13 +617,13 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		ESMButton btnAnchorPickCoords;
 		Button btnCancel;
 		//anchor name bar
-		addRenderableWidget(barAnchorName = new EditBox(font, (int) (getXd() + 94.5), (int) (getYd() + 57.5), 100, 13, Component.empty())).setVisible(isAnchorScreen);
+		addRenderableWidget(barAnchorName = new EditBox(font, (int) (getXd() + 94.5), (int) (getYd() + 57.5), 100, 13, Component.empty())).setVisible(isAnchorNewScreen);
 		barAnchorName.setMaxLength(20);
 		barAnchorName.setHint(Component.translatable("new_anchor.namebar.hint"));
 
 		int coordBarsX = 77;
 		//anchor X bar
-		addRenderableWidget(barAnchorX = new EditBox(font, (int) (getXd() + 76.5), (int) (getYd() + 73.5), 66, 13, Component.empty())).setVisible(isAnchorScreen);
+		addRenderableWidget(barAnchorX = new EditBox(font, (int) (getXd() + 76.5), (int) (getYd() + 73.5), 66, 13, Component.empty())).setVisible(isAnchorNewScreen);
 		//only accepts numbers
 		barAnchorX.setResponder(s -> {
 			String filtered = s.replaceAll(NUMBERS, "");
@@ -624,7 +635,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		barAnchorX.setHint(Component.translatable("new_anchor.xbar.hint"));
 
 		//anchor Y bar
-		addRenderableWidget(barAnchorY = new EditBox(font, (int) (getXd() + 76.5), (int) (getYd() + 89.5), 66, 13, Component.empty())).setVisible(isAnchorScreen);
+		addRenderableWidget(barAnchorY = new EditBox(font, (int) (getXd() + 76.5), (int) (getYd() + 89.5), 66, 13, Component.empty())).setVisible(isAnchorNewScreen);
 		//only accepts numbers
 		barAnchorY.setResponder(s -> {
 			String filtered = s.replaceAll(NUMBERS, "");
@@ -636,7 +647,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		barAnchorY.setHint(Component.translatable("new_anchor.ybar.hint"));
 
 		//anchor Z bar
-		addRenderableWidget(barAnchorZ = new EditBox(font, (int) (getXd() + 76.5), (int) (getYd() + 105.5), 66, 13, Component.empty())).setVisible(isAnchorScreen);
+		addRenderableWidget(barAnchorZ = new EditBox(font, (int) (getXd() + 76.5), (int) (getYd() + 105.5), 66, 13, Component.empty())).setVisible(isAnchorNewScreen);
 		//only accepts numbers
 		barAnchorZ.setResponder(s -> {
 			String filtered = s.replaceAll(NUMBERS, "");
@@ -648,11 +659,11 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		barAnchorZ.setHint(Component.translatable("new_anchor.zbar.hint"));
 
 		//anchor dimension bar
-		addRenderableWidget(barAnchorDim = new EditBox(font, (int) (getXd() + 81.5), (int) (getYd() + 121.5), 117, 13, Component.empty())).setVisible(isAnchorScreen);
+		addRenderableWidget(barAnchorDim = new EditBox(font, (int) (getXd() + 81.5), (int) (getYd() + 121.5), 117, 13, Component.empty())).setVisible(isAnchorNewScreen);
 		barAnchorDim.setHint(Component.translatable("new_anchor.dimensionbar.hint"));
 
 		//anchor range bar
-		addRenderableWidget(barAnchorRange = new EditBox(font, (int) (getXd() + 96.5), (int) (getYd() + 139.5), 49, 13, Component.empty())).setVisible(isAnchorScreen);
+		addRenderableWidget(barAnchorRange = new EditBox(font, (int) (getXd() + 96.5), (int) (getYd() + 139.5), 49, 13, Component.empty())).setVisible(isAnchorNewScreen);
 		//only accepts numbers
 		barAnchorRange.setResponder(s -> {
 			String filtered = s.replaceAll(NUMBERS, "");
@@ -676,7 +687,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 			} else {
 				ESM_LOG.error(Component.translatable("log.error.no_player").getString());
 			}
-		}, Component.translatable("new_anchor.btn.anchors.set"))).setVisible(isAnchorScreen);
+		}, Component.translatable("new_anchor.btn.anchors.set"))).setVisible(isAnchorNewScreen);
 
 		//accept and save anchor
 		addRenderableWidget(btnAccept = Button.builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), b -> {
@@ -709,12 +720,12 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 				updateAnchorButtons();
 				updateButtons();
 			}
-		}).bounds((int) (getXd() + 153.5), (int) (getYd() + 137.5), 17, 17).build()).setVisible(isAnchorScreen);
+		}).bounds((int) (getXd() + 153.5), (int) (getYd() + 137.5), 17, 17).build()).setVisible(isAnchorNewScreen);
 		btnAccept.active = false;
 		btnAccept.setTooltip(Tooltip.create(Component.translatable("new_anchor.btn.accept")));
 
 		//cancel and forget anchor
-		addRenderableWidget(btnCancel = Button.builder(Component.literal("✘").withStyle(ChatFormatting.RED), b -> toggleAnchorScreen(false)).bounds((int) (getXd() + 173.5), (int) (getYd() + 137.5), 17, 17).build()).setVisible(isAnchorScreen);
+		addRenderableWidget(btnCancel = Button.builder(Component.literal("✘").withStyle(ChatFormatting.RED), b -> toggleAnchorScreen(false)).bounds((int) (getXd() + 173.5), (int) (getYd() + 137.5), 17, 17).build()).setVisible(isAnchorNewScreen);
 		btnCancel.setTooltip(Tooltip.create(Component.translatable("new_anchor.btn.cancel.tooltip")));
 
 		newAnchorScreenButtons.clear();
@@ -722,11 +733,11 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 	}
 
 	private void toggleAnchorScreen(boolean toggle) {
-		this.isAnchorScreen = toggle;
+		this.isAnchorNewScreen = toggle;
 		restartNameBar();
 		newAnchorScreenButtons.forEach(widget -> {
 			if (widget instanceof EditBox box) box.setValue("");
-			widget.setVisible(isAnchorScreen);
+			widget.setVisible(isAnchorNewScreen);
 		});
 		this.toggleButtons(!toggle);
 	}
