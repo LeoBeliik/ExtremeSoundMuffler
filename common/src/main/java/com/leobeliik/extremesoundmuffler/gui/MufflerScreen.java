@@ -145,7 +145,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		}
 
 		//Render plug tip when allowed
-		if (muffledSounds.size() >= 10 && !tempDisabledPlug && cfg.showTip().get()) renderPlugTooltip(stack);
+		if ((muffledSounds.size() >= 10 || anchorList.size() >= 5) && !tempDisabledPlug && cfg.showTip().get()) renderPlugTooltip(stack);
 		else if (btnKofi.visible) showTipButtons(false);
 
 		//--------------- My Renders ---------------//
@@ -918,9 +918,7 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 		btnAccept.active = errors.equals(Component.translatable("new_anchor.btn.accept.tooltip"));
 
 		if (isNameInUse) {
-			stack.renderTooltip(font, Component.translatable("new_anchor.namebar.nameuse"),
-					barAnchorName.getX() - 12,
-					barAnchorName.getY() - 1);
+			stack.renderTooltip(font, Component.translatable("new_anchor.namebar.nameuse"), barAnchorName.getX() - 12, barAnchorName.getY() - 1);
 		}
 	}
 
@@ -1019,6 +1017,10 @@ public class MufflerScreen extends Screen implements ISoundLists, IColorsGui {
 				muffledSounds.replace(sound, volume);
 		}
 
+	}
+
+	public boolean isAnchorNewScreen() {
+		return isAnchorNewScreen;
 	}
 
 	private double getXd() {

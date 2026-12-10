@@ -230,7 +230,7 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (this.visible && button == 0 && isHovered) {
+		if (this.visible && button == 0 && isHovered && !screen.isAnchorNewScreen()) {
 			changeSliderValue((float) mouseX);
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
