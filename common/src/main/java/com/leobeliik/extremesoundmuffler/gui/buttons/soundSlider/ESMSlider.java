@@ -271,6 +271,6 @@ public class ESMSlider extends AbstractWidget implements ISoundLists, IColorsGui
 
 	@Override
 	public void updateWidgetNarration(NarrationElementOutput elementOutput) {
-		elementOutput.add(NarratedElementType.TITLE, isMuffling ? Component.translatable("slider.btn.volume").toString() + (int) (sliderValue * 100) : this.sound);
+		elementOutput.add(NarratedElementType.TITLE, isMuffling ? Component.translatable("slider.btn.volume", (int) (sliderValue * 100)).getString() : this.sound);
 	}
 }

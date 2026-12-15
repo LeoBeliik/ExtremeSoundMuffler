@@ -3,7 +3,6 @@ package com.leobeliik.extremesoundmuffler;
 import com.leobeliik.extremesoundmuffler.gui.MufflerScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import static com.leobeliik.extremesoundmuffler.Constants.MOD_ID;
 import static com.leobeliik.extremesoundmuffler.Constants.darkMode;
@@ -33,7 +32,7 @@ public class SoundMufflerCommon {
     //create empty keybind for the mod
     static KeyMapping mufflerKey() {
         return new KeyMapping(
-                new TranslatableContents("key.open_muffler_gui", "Open Muffler GUI", TranslatableContents.NO_ARGS).getKey(),
+                "key.open_muffler_gui",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.MISC);
