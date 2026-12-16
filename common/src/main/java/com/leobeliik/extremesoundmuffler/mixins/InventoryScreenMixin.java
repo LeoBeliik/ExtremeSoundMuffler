@@ -3,6 +3,7 @@ package com.leobeliik.extremesoundmuffler.mixins;
 import com.leobeliik.extremesoundmuffler.CommonConfig;
 import com.leobeliik.extremesoundmuffler.gui.buttons.ESMInv;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import java.util.List;
 
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<InventoryMenu> {
@@ -28,12 +30,16 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
     }
 
     //Renders the inventory button if enabled in config
-    @Override
-    protected void init() {
+    @SuppressWarnings("unchecked")
+    @Inject(method = "getRecipeBookButtonPosition", at = @At("HEAD"))
+    private void esm_init(CallbackInfoReturnable cir) {
         if (!CommonConfig.get().disableInventoryButton().get()) {
+            List<GuiEventListener> children = (List<GuiEventListener>) this.children();
+            //Do this bullshit to keep the button in the renderables but also move it to the front of the list, making it clickable
             this.addRenderableWidget(esm_invButton);
+            children.remove(esm_invButton);
+            children.add(0, esm_invButton);
         }
-        super.init();
     }
 
     //Move the button when the recipe book gui opens
